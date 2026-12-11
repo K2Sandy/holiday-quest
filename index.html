@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rencanakan tugas, catat jurnal, dan pantau kebiasaan selama liburan.">
+  <title>Holiday Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap">
+  <style>
+    /* Palet, tipografi, dan tata letak dasar */
+    :root {
+      color-scheme: light;
+      --bg: #f4f5ef;
+      --surface: #fff;
+      --soft: #f3f5ef;
+      --field: #fafbf8;
+      --line: #e3e7de;
+      --line-strong: #c7d0c0;
+      --ink: #1b271e;
+      --muted: #546355;
+      --subtle: #667466;
+      --accent: #cef478;
+      --accent-button: #cef478;
+      --on-accent: #25331c;
+      --accent-soft: #ebf4dc;
+      --accent-ink: #416131;
+      --accent-fill: #678b3b;
+      --focus: #547939;
+      --danger: #a5353e;
+      --danger-soft: #fbeded;
+      --hero: #1d3125;
+      --hero-ink: #f7fbf5;
+      --hero-muted: #c5d4c4;
+      --hero-line: #45604b;
+      --shadow: 0 2px 4px #25362305, 0 12px 28px #25362307;
+      --radius: 23px;
+      --header-height: 70px;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121812;
+      --surface: #1a231b;
+      --soft: #242f24;
+      --field: #172018;
+      --line: #303e30;
+      --line-strong: #4c614b;
+      --ink: #edf3ea;
+      --muted: #b7c5b5;
+      --subtle: #a6b6a4;
+      --accent-button: #cef478;
+      --accent-soft: #2d4329;
+      --accent-ink: #c7eaa5;
+      --accent-fill: #b6dc74;
+      --focus: #b6dc74;
+      --danger: #ffadb3;
+      --danger-soft: #47292e;
+      --hero: #233b2b;
+      --shadow: 0 4px 18px #0002;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 500 15px/1.55 "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    body:has(dialog[open]) { overflow: hidden; }
+    [hidden] { display: none !important; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    h1, h2, h3, p, ul { margin: 0; }
+    h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+    textarea { resize: vertical; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .skip-link {
+      position: fixed;
+      z-index: 10;
+      top: .75rem;
+      left: .75rem;
+      transform: translateY(-150%);
+      padding: .625rem 1rem;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 800;
+    }
+    .skip-link:focus { transform: none; }
+    .shell { width: min(100% - 64px, 1200px); margin-inline: auto; }
+    .muted { color: var(--muted); }
+    .small { font-size: .8125rem; }
+    [data-section], #hari-ini { scroll-margin-top: calc(var(--header-height) + 20px); }
+
+    /* Ikon antarmuka memakai bentuk CSS agar file dapat dibuka sendiri. */
+    .icon { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 18px; height: 18px; }
+    .icon::before, .icon::after { position: absolute; }
+    .icon-plus::before, .icon-plus::after, .icon-close::before, .icon-close::after {
+      content: "";
+      width: 12px;
+      height: 2px;
+      border-radius: 4px;
+      background: currentColor;
+    }
+    .icon-plus::after { transform: rotate(90deg); }
+    .icon-close::before { transform: rotate(45deg); }
+    .icon-close::after { transform: rotate(-45deg); }
+    .icon-check::before {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border: solid currentColor;
+      border-width: 0 0 2px 2px;
+      transform: translateY(-1px) rotate(-45deg);
+    }
+    .icon-left::before, .icon-right::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+    }
+    .icon-left::before { transform: translateX(1.5px) rotate(135deg); }
+    .icon-right::before { transform: translateX(-1.5px) rotate(-45deg); }
+    .icon-calendar::before {
+      content: "";
+      inset: 3px 1px 1px;
+      border: 1.6px solid currentColor;
+      border-radius: 3px;
+      background: linear-gradient(currentColor, currentColor) 0 3px / 100% 1.5px no-repeat;
+    }
+    .icon-calendar::after { content: ""; top: 1px; width: 8px; height: 5px; border-inline: 1.6px solid currentColor; }
+    .icon-search::before { content: ""; inset: 1px 5px 5px 1px; border: 1.7px solid currentColor; border-radius: 50%; }
+    .icon-search::after { content: ""; width: 6px; height: 1.7px; right: 1px; bottom: 3px; background: currentColor; transform: rotate(45deg); }
+    .icon-moon::before { content: ""; width: 13px; height: 13px; border-radius: 50%; box-shadow: -3px 2px 0 0 currentColor; transform: translate(2px, -1px); }
+    .icon-sun::before { content: ""; width: 8px; height: 8px; border: 1.6px solid currentColor; border-radius: 50%; }
+    .icon-sun::after {
+      content: "";
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      box-shadow: 0 7px, 0 -7px, 7px 0, -7px 0, 5px 5px, 5px -5px, -5px 5px, -5px -5px;
+    }
+    .icon-settings::before { content: "⚙\fe0e"; font: 22px/1 system-ui, sans-serif; }
+    .icon-edit::before { content: ""; width: 12px; height: 5px; border: 1.5px solid currentColor; border-radius: 1px 2px 2px 1px; transform: translate(1px, -1px) rotate(-45deg); }
+    .icon-edit::after { content: ""; width: 10px; height: 1.5px; left: 2px; bottom: 2px; border-radius: 3px; background: currentColor; }
+    .icon-trash::before { content: ""; inset: 6px 4px 2px; border: 1.5px solid currentColor; border-top: 0; border-radius: 0 0 2px 2px; }
+    .icon-trash::after { content: ""; inset: 2px 2px auto; height: 4px; border-bottom: 1.5px solid currentColor; background: linear-gradient(currentColor, currentColor) center top / 6px 1.5px no-repeat; }
+    .icon-book::before { content: ""; inset: 1px 3px 1px 3px; border: 1.5px solid currentColor; border-left-width: 3px; border-radius: 3px; }
+    .icon-book::after { content: ""; width: 5px; height: 1.5px; background: currentColor; top: 6px; left: 8px; box-shadow: 0 3px; }
+    .icon-spark::before {
+      content: "";
+      width: 100%;
+      height: 100%;
+      background: currentColor;
+      clip-path: polygon(50% 0%, 64% 35%, 100% 50%, 64% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+    }
+
+    /* Navigasi dan tombol */
+    .topbar {
+      position: sticky;
+      z-index: 3;
+      top: 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .topbar-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 18px;
+      min-height: calc(var(--header-height) - 1px);
+    }
+    .brand { display: inline-flex; width: fit-content; align-items: center; gap: 10px; text-decoration: none; font-size: 1.075rem; font-weight: 800; letter-spacing: -.05em; white-space: nowrap; }
+    .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: var(--accent); color: var(--on-accent); }
+    .brand-mark .icon { width: 19px; height: 19px; }
+    .nav { display: flex; align-items: center; gap: 4px; }
+    .nav a { display: inline-flex; min-height: 40px; align-items: center; border-radius: 10px; padding: 7px 12px; color: var(--muted); font-weight: 700; font-size: .8125rem; text-decoration: none; white-space: nowrap; }
+    .nav a:hover, .nav a[aria-current="location"] { background: var(--soft); color: var(--ink); }
+    .top-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .button, .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: .8125rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-decoration: none;
+      transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .button { padding: 9px 13px; }
+    .icon-button { width: 42px; flex: 0 0 auto; padding: 0; }
+    .button:hover, .icon-button:not(:disabled):hover { background: var(--soft); border-color: var(--line-strong); }
+    .button:active, .icon-button:not(:disabled):active { transform: scale(.97); }
+    .icon-button:disabled { color: var(--subtle); opacity: .4; }
+    .button-primary { background: var(--accent-button); border-color: transparent; color: var(--on-accent); }
+    .button-primary:hover { background: #bbe566; border-color: transparent; }
+    .button-danger { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+    .button-danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+    .icon-button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .icon-button.ghost:hover { background: var(--soft); border-color: transparent; color: var(--ink); }
+    .icon-button.danger:hover { color: var(--danger); background: var(--danger-soft); }
+
+    /* Ringkasan periode */
+    main.shell { padding-block: 38px 56px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .overview-heading { margin-bottom: 19px; }
+    h1 { font-size: clamp(1.85rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -.075em; }
+    h2 { font-size: 1.2rem; font-weight: 800; letter-spacing: -.045em; }
+    h3 { font-size: .9rem; font-weight: 800; }
+    .date-button { color: var(--muted); white-space: nowrap; }
+    .date-button .icon { color: var(--accent-ink); }
+    .overview-grid, .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; }
+    .card {
+      min-width: 0;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .period-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 21px;
+      min-height: 201px;
+      padding: 26px 28px;
+      background: radial-gradient(ellipse at 98% 25%, #37553b 0%, transparent 68%), var(--hero);
+      color: var(--hero-ink);
+      border-color: transparent;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    .period-card::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: repeating-radial-gradient(circle at 92% 18%, transparent 0 22px, #dcf5be14 23px 24px, transparent 25px 34px);
+      mask-image: linear-gradient(90deg, transparent 35%, #000 85%);
+      pointer-events: none;
+    }
+    .period-main { display: grid; gap: 9px; }
+    .period-label { display: flex; align-items: center; gap: 7px; font-size: .8125rem; font-weight: 700; color: var(--hero-muted); }
+    .period-label .icon { color: var(--accent); width: 14px; height: 14px; }
+    .period-title { font-size: clamp(1.65rem, 4.5vw, 3.05rem); letter-spacing: -.07em; line-height: 1.1; font-weight: 800; text-wrap: wrap; }
+    .period-title small { font-size: .58em; font-weight: 700; letter-spacing: -.045em; color: var(--hero-muted); }
+    .period-state { font-size: .8125rem; color: var(--hero-muted); }
+    .remaining { text-align: right; padding-left: 17px; }
+    .remaining strong { display: block; color: var(--accent); font-size: clamp(1.8rem, 4vw, 3.4rem); font-weight: 800; letter-spacing: -.08em; line-height: 1; }
+    .remaining span { display: block; margin-top: 5px; color: var(--hero-muted); font-weight: 700; font-size: .8125rem; white-space: nowrap; }
+    .time { grid-column: 1 / -1; display: grid; gap: 7px; align-self: end; }
+    .time-label { display: flex; justify-content: space-between; gap: 10px; color: var(--hero-muted); font-weight: 700; font-size: .75rem; }
+    .time-label strong { color: var(--hero-ink); }
+    .time-meter { height: 8px; overflow: hidden; border-radius: 999px; background: var(--hero-line); }
+    .time-meter span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width .35s ease; }
+    .completion-card { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 25px; }
+    .completion-copy { min-width: 0; }
+    .completion-copy h2 { color: var(--muted); font-size: .9rem; letter-spacing: -.025em; }
+    .completion-count { margin: 8px 0 3px; font-size: clamp(1.45rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -.065em; line-height: 1.17; overflow-wrap: anywhere; }
+    .completion-count span { font-size: .66em; font-weight: 700; color: var(--muted); letter-spacing: -.04em; }
+    .ring {
+      --progress: 0%;
+      --diameter: 114px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: var(--diameter);
+      height: var(--diameter);
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent-fill) var(--progress), var(--accent-soft) 0);
+    }
+    .ring::before { content: ""; position: absolute; inset: 9px; border-radius: inherit; background: var(--surface); }
+    .ring strong { z-index: 1; font-size: 1.52rem; font-weight: 800; letter-spacing: -.08em; }
+
+    /* Kartu tugas dan editor jurnal yang bisa dipakai pada dua tempat */
+    .dashboard-grid { margin-top: 18px; grid-template-areas: "tasks today" "calendar habits" "journal journal"; align-items: start; }
+    #tugas { grid-area: tasks; align-self: stretch; }
+    #hari-ini { grid-area: today; align-self: stretch; }
+    #kalender { grid-area: calendar; }
+    #kebiasaan { grid-area: habits; }
+    #jurnal { grid-area: journal; }
+    .task-filters { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 7px; }
+    .segments { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 11px; background: var(--soft); }
+    .segments button { min-height: 35px; padding: 5px 10px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); font-size: .75rem; font-weight: 800; }
+    .segments button:hover { color: var(--ink); }
+    .segments button[aria-pressed="true"] { border-color: var(--line); color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px #2633220a; }
+    .field {
+      min-width: 0;
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--field);
+      color: var(--ink);
+      font-size: .875rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .field::placeholder { color: var(--subtle); opacity: 1; }
+    .field:focus { border-color: var(--focus); }
+    .field[aria-invalid="true"] { border-color: var(--danger); }
+    .category-filter { width: auto; min-height: 41px; font-size: .75rem; font-weight: 700; }
+    .tasks-list { list-style: none; padding: 0 4px 0 0; max-height: 360px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+    .tasks-list > li + li { border-top: 1px solid var(--line); }
+    .task-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 9px; align-items: start; padding: 9px 0; }
+    .task-check { display: grid; place-items: center; width: 38px; height: 42px; padding: 0; border: 0; border-radius: 10px; background: transparent; }
+    .check-box { display: grid; place-items: center; width: 21px; height: 21px; border: 1.5px solid var(--line-strong); border-radius: 7px; color: transparent; transition: background .18s ease, border-color .18s ease; }
+    .task-check:hover .check-box { border-color: var(--accent-fill); }
+    .task-check[aria-checked="true"] .check-box { border-color: transparent; background: var(--accent-button); color: var(--on-accent); }
+    .task-row.just-done .check-box { animation: check-pop .32s cubic-bezier(.25, .75, .35, 1.4); }
+    @keyframes check-pop { 0% { transform: scale(.72); } 67% { transform: scale(1.16); } 100% { transform: scale(1); } }
+    .task-details { padding-block: 4px; min-width: 0; }
+    .task-title { font-size: .87rem; font-weight: 750; line-height: 1.45; overflow-wrap: anywhere; }
+    .task-row.is-done .task-title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+    .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 4px; color: var(--subtle); font-size: .72rem; font-weight: 700; }
+    .tag { display: inline-flex; padding: 2px 7px; border-radius: 6px; background: var(--soft); color: var(--muted); }
+    .task-due { display: inline-flex; align-items: center; gap: 4px; }
+    .task-due .icon { width: 13px; height: 13px; }
+    .task-due .icon::before { background: none; }
+    .task-due.overdue { color: var(--danger); }
+    .task-note { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--subtle); font-size: .75rem; }
+    .task-actions { display: flex; align-items: center; }
+    .task-actions .icon-button { width: 36px; }
+    .today-date { margin: 3px 0 13px; color: var(--subtle); font-size: .8125rem; }
+    .today-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--accent-fill); vertical-align: 1px; }
+    .journal-editor { display: grid; gap: 11px; }
+    .field-label { display: grid; gap: 5px; font-size: .8125rem; font-weight: 800; min-width: 0; }
+    .optional { color: var(--subtle); font-weight: 500; font-size: .74rem; }
+    .journal-editor textarea { min-height: 86px; }
+    .rating-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .rating-field legend { margin-bottom: 5px; padding: 0; font-size: .8125rem; font-weight: 800; }
+    .rating-buttons { display: flex; gap: 6px; }
+    .rating-buttons button {
+      flex: 1 1 0;
+      max-width: 49px;
+      min-width: 0;
+      min-height: 42px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--muted);
+      background: var(--field);
+      font-size: .8125rem;
+      font-weight: 800;
+    }
+    .rating-buttons button:hover { background: var(--soft); }
+    .rating-buttons button[aria-pressed="true"] { background: var(--accent-button); color: var(--on-accent); border-color: transparent; }
+    .save-status { display: inline-flex; align-items: center; gap: 4px; color: var(--subtle); font-size: .72rem; font-weight: 700; }
+    .save-status .icon { width: 15px; height: 15px; color: var(--accent-ink); }
+    .save-status.is-error, .save-status.is-error .icon { color: var(--danger); }
+    .achievement-block { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .achievement-block h3 { margin-bottom: 5px; font-size: .8125rem; }
+    .achievement-list { display: grid; gap: 4px; list-style: none; padding: 0; }
+    .achievement-list li { display: flex; align-items: baseline; gap: 5px; color: var(--accent-ink); overflow-wrap: anywhere; font-size: .8125rem; }
+    .achievement-list .icon { align-self: flex-start; width: 15px; height: 19px; }
+    .empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 25px 12px; color: var(--muted); font-size: .875rem; }
+    .empty p { font-weight: 700; }
+    .empty-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); }
+
+    /* Kalender dan pelacak kebiasaan mingguan */
+    .navigation-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 9px; }
+    .navigation-row strong { min-width: 0; text-align: center; font-size: .9rem; font-weight: 800; overflow-wrap: anywhere; }
+    .navigation-row .icon-button { width: 40px; min-height: 38px; }
+    .calendar-grid, .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .calendar-weekday { text-align: center; padding-block: 3px 5px; color: var(--subtle); font-size: .73rem; font-weight: 800; }
+    .calendar-day {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 2px;
+      min-width: 0;
+      min-height: 48px;
+      padding: 4px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-size: .875rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .calendar-day.past { background: var(--soft); color: var(--muted); }
+    .calendar-day.outside { background: transparent; border-color: transparent; color: var(--subtle); opacity: .6; font-weight: 600; }
+    .calendar-day.today { border-color: var(--accent-fill); box-shadow: inset 0 0 0 1px var(--accent-fill); }
+    .calendar-day:not(:disabled):hover { background: var(--accent-button); color: var(--on-accent); border-color: transparent; }
+    .day-marks { display: flex; gap: 3px; align-items: center; justify-content: center; min-height: 9px; }
+    .due-dot { display: inline-block; flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-ink); }
+    .log-mark { display: inline-block; flex: 0 0 auto; width: 8px; height: 9px; border-radius: 1px; border: 1px solid currentColor; background: linear-gradient(currentColor, currentColor) center 3px / 4px 1px no-repeat; }
+    .calendar-day:hover .due-dot { background: currentColor; }
+    .calendar-legend { display: flex; gap: 7px 17px; align-items: center; flex-wrap: wrap; margin-top: 13px; color: var(--muted); font-size: .73rem; font-weight: 700; }
+    .calendar-legend span { display: inline-flex; gap: 5px; align-items: center; }
+    .today-key { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--accent-fill); border-radius: 3px; }
+    .habits-list { display: grid; gap: 10px; }
+    .habit-row { display: grid; gap: 8px; min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); }
+    .habit-row h3 { overflow-wrap: anywhere; }
+    .habit-row .section-heading { gap: 4px; }
+    .habit-streak { color: var(--accent-ink); font-size: .75rem; font-weight: 700; margin-top: 2px; }
+    .habit-day { display: grid; justify-items: center; gap: 4px; color: var(--subtle); font-size: .68rem; font-weight: 800; }
+    .habit-check { display: grid; place-items: center; position: relative; width: 100%; max-width: 48px; min-height: 42px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: .8rem; font-weight: 800; }
+    .habit-check[aria-pressed="true"] { background: var(--accent-button); border-color: transparent; color: var(--on-accent); }
+    .habit-check[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--accent-fill); }
+    .habit-check:not(:disabled):hover { border-color: var(--accent-fill); }
+    .habit-check:disabled { opacity: .52; }
+    .habit-check[aria-pressed="true"] .day-number { position: absolute; top: 2px; font-size: .56rem; }
+    .habit-check .icon { display: none; margin-top: 5px; }
+    .habit-check[aria-pressed="true"] .icon { display: inline-grid; }
+    .habit-head-actions { display: flex; }
+    .habit-head-actions .icon-button { width: 36px; min-height: 39px; }
+
+    /* Riwayat jurnal */
+    .journal-heading { flex-wrap: wrap; }
+    .streak { display: inline-flex; align-items: center; width: fit-content; gap: 5px; margin-top: 6px; color: var(--accent-ink); font-size: .78rem; font-weight: 800; }
+    .streak .icon { width: 13px; height: 13px; }
+    .search { position: relative; display: flex; width: min(100%, 260px); align-items: center; }
+    .search .icon { position: absolute; left: 11px; color: var(--subtle); pointer-events: none; }
+    .search .field { padding-left: 36px; }
+    .timeline { display: grid; gap: 10px; padding: 0; margin-top: 18px; list-style: none; }
+    .timeline-card { padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--field); }
+    .timeline-date { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; text-wrap: wrap; }
+    .timeline-text { margin-top: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .timeline-plan { margin-top: 10px; font-size: .85rem; overflow-wrap: anywhere; }
+    .timeline-plan strong { display: block; margin-bottom: 2px; }
+    .timeline-card .achievement-block { margin-top: 12px; padding-top: 10px; }
+
+    /* Dialog dan notifikasi */
+    dialog {
+      width: min(500px, calc(100% - 28px));
+      max-width: none;
+      max-height: calc(100dvh - 28px);
+      padding: 0;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      box-shadow: 0 16px 58px #0004;
+    }
+    dialog[open] { animation: show-dialog .2s ease-out; }
+    dialog::backdrop { background: #101c15a0; }
+    @keyframes show-dialog { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+    .dialog-inner { display: grid; gap: 16px; padding: 18px 21px 21px; }
+    .dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .dialog-header h2 { font-size: 1.26rem; }
+    .dialog-inner h3 { font-size: .9rem; }
+    .dialog-form { display: grid; gap: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 3px; }
+    .date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .form-error { color: var(--danger); font-size: .8125rem; font-weight: 700; }
+    .settings-block + .settings-block { padding-top: 13px; border-top: 1px solid var(--line); }
+    .settings-block { display: grid; gap: 9px; }
+    .setting-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+    .setting-buttons .button { align-self: start; }
+    .period-choices { display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
+    .period-choices legend { margin-bottom: 6px; padding: 0; font-weight: 800; font-size: .875rem; }
+    .period-choices label { display: flex; align-items: center; gap: 7px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--field); font-size: .875rem; cursor: pointer; }
+    .period-choices input { accent-color: var(--accent-fill); }
+    .day-panel {
+      width: min(500px, 100%);
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 0 0 auto;
+      border-radius: 19px 0 0 19px;
+    }
+    .day-panel .dialog-inner { gap: 19px; }
+    .day-panel .journal-editor { margin-top: 9px; }
+    .day-panel .tasks-list { max-height: none; }
+    .day-panel .empty { justify-items: start; text-align: left; padding: 10px 0 0; }
+    .dialog-note { font-size: .875rem; overflow-wrap: anywhere; white-space: pre-line; }
+    .toast {
+      position: fixed;
+      z-index: 5;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      width: max-content;
+      max-width: calc(100% - 28px);
+      padding: 9px 14px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: var(--surface);
+      box-shadow: var(--shadow);
+      transform: translateX(-50%);
+      font-size: .8125rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .confetti-piece { position: fixed; z-index: 6; width: 5px; height: 8px; border-radius: 1px; pointer-events: none; animation: confetti-fly .62s ease-out forwards; }
+    @keyframes confetti-fly {
+      from { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+      to { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--turn)); }
+    }
+
+    @media (max-width: 970px) {
+      .shell { width: calc(100% - 42px); }
+      .overview-grid, .dashboard-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+      .dashboard-grid { margin-top: 14px; }
+      .card { padding: 18px; }
+      .period-card { padding: 20px; }
+      .ring { --diameter: 99px; }
+      .nav a { padding-inline: 8px; }
+    }
+
+    @media (max-width: 730px) {
+      :root { --header-height: 107px; }
+      .shell { width: calc(100% - 28px); }
+      .topbar-inner { grid-template-columns: 1fr 1fr; grid-template-areas: "brand actions" "nav nav"; gap: 0 8px; padding-top: 6px; }
+      .brand { grid-area: brand; }
+      .top-actions { grid-area: actions; }
+      .nav { grid-area: nav; justify-content: space-between; gap: 0; }
+      .nav a { min-height: 42px; padding-inline: 6px; font-size: .75rem; }
+      main.shell { padding-block: 23px 34px; }
+      .overview-heading { align-items: flex-start; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+      .overview-grid, .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+      .dashboard-grid { grid-template-areas: "today" "tasks" "calendar" "habits" "journal"; }
+      .period-card { min-height: 165px; gap: 13px; }
+      .completion-card { padding: 15px 18px; }
+      .completion-count { font-size: 1.65rem; }
+      .ring { --diameter: 81px; }
+      .ring::before { inset: 7px; }
+      .ring strong { font-size: 1.19rem; }
+      .tasks-list { max-height: none; overflow: visible; padding: 0; }
+      .field { font-size: 1rem; }
+      .category-filter { font-size: .82rem; }
+      .segments button { min-height: 38px; }
+      .icon-button, .button, .rating-buttons button, .habit-check { min-height: 44px; }
+      .icon-button { width: 44px; }
+      .navigation-row .icon-button { width: 44px; min-height: 44px; }
+      .task-check, .task-actions .icon-button, .habit-head-actions .icon-button { width: 44px; min-height: 44px; }
+      .task-row { column-gap: 4px; }
+      .search { width: 100%; }
+      .day-panel { inset: auto 0 0; width: 100%; height: auto; max-height: 93dvh; margin: 0; border-radius: 18px 18px 0 0; }
+    }
+
+    @media (max-width: 370px) {
+      .shell { width: calc(100% - 22px); }
+      .card { padding: 14px; }
+      .remaining { padding-left: 2px; }
+      .task-actions .icon-button, .habit-head-actions .icon-button { width: 38px; }
+      .day-marks { gap: 2px; }
+      .date-fields { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#ringkasan">Lewati ke isi</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#ringkasan"><span class="brand-mark" aria-hidden="true"><i class="icon icon-spark"></i></span>Holiday Quest</a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="#ringkasan" aria-current="location">Ringkasan</a>
+        <a href="#tugas">Tugas</a>
+        <a href="#kalender">Kalender</a>
+        <a href="#kebiasaan">Kebiasaan</a>
+        <a href="#jurnal">Jurnal</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" id="theme-toggle" type="button" data-action="theme" aria-label="Ubah tema" title="Ubah tema"><i class="icon icon-moon" aria-hidden="true"></i></button>
+        <button class="icon-button" type="button" data-action="settings" aria-label="Pengaturan" title="Pengaturan"><i class="icon icon-settings" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="ringkasan" data-section>
+    <div class="section-heading overview-heading">
+      <h1>Ringkasan liburan</h1>
+      <button class="button date-button" type="button" data-action="settings" id="period-button">
+        <i class="icon icon-calendar" aria-hidden="true"></i><span id="period-dates">11 Des 2026 – 18 Jan 2027</span>
+      </button>
+    </div>
+
+    <div class="overview-grid">
+      <section class="card period-card" aria-labelledby="day-heading">
+        <div class="period-main">
+          <p class="period-label"><i class="icon icon-spark" aria-hidden="true"></i>Periode liburan</p>
+          <h2 class="period-title" id="day-heading">Hari ke-1 <small>dari 39</small></h2>
+          <p class="period-state" id="period-state" hidden></p>
+        </div>
+        <p class="remaining"><strong id="days-left">38</strong><span>hari tersisa</span></p>
+        <div class="time">
+          <div class="time-label"><span id="time-label">Waktu berlalu</span><strong id="time-percent">0%</strong></div>
+          <div class="time-meter" id="time-meter" role="progressbar" aria-labelledby="time-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        </div>
+      </section>
+
+      <section class="card completion-card" aria-labelledby="completion-heading">
+        <div class="completion-copy">
+          <h2 id="completion-heading">Tugas selesai</h2>
+          <p class="completion-count" id="completion-count">0 <span>dari 11 tugas</span></p>
+          <p class="muted small" id="completion-caption">11 belum selesai</p>
+        </div>
+        <div class="ring" id="task-ring" role="progressbar" aria-labelledby="completion-heading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><strong id="task-percent">0%</strong></div>
+      </section>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="card" id="hari-ini" aria-labelledby="today-heading">
+        <div class="section-heading">
+          <h2 id="today-heading"><span class="today-dot" aria-hidden="true"></span>Hari ini</h2>
+          <div class="save-status" data-status-for="today" role="status" aria-live="polite" hidden><i class="icon icon-check" aria-hidden="true"></i><span>Tersimpan</span></div>
+        </div>
+        <p class="today-date" id="today-date"></p>
+        <div id="today-editor"></div>
+        <div class="achievement-block" id="today-achievements"></div>
+      </section>
+
+      <section class="card" id="tugas" aria-labelledby="tasks-heading" data-section>
+        <div class="section-heading">
+          <h2 id="tasks-heading">Daftar tugas</h2>
+          <button class="button button-primary" id="add-task" type="button" data-action="add-task"><i class="icon icon-plus" aria-hidden="true"></i>Tambah tugas</button>
+        </div>
+        <div class="task-filters">
+          <div class="segments" role="group" aria-label="Status tugas">
+            <button type="button" data-action="filter-status" data-status="all" aria-pressed="true">Semua</button>
+            <button type="button" data-action="filter-status" data-status="open" aria-pressed="false">Belum</button>
+            <button type="button" data-action="filter-status" data-status="done" aria-pressed="false">Selesai</button>
+          </div>
+          <label class="visually-hidden" for="category-filter">Kategori tugas</label>
+          <select class="field category-filter" id="category-filter"><option value="">Semua kategori</option></select>
+        </div>
+        <div id="task-list"></div>
+      </section>
+
+      <section class="card" id="kalender" aria-labelledby="calendar-heading" data-section>
+        <h2 id="calendar-heading">Kalender</h2>
+        <div class="navigation-row">
+          <button class="icon-button" id="calendar-prev" type="button" data-action="calendar-prev" aria-label="Bulan sebelumnya" title="Bulan sebelumnya"><i class="icon icon-left" aria-hidden="true"></i></button>
+          <strong id="calendar-month" aria-live="polite"></strong>
+          <button class="icon-button" id="calendar-next" type="button" data-action="calendar-next" aria-label="Bulan berikutnya" title="Bulan berikutnya"><i class="icon icon-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid" role="group" aria-labelledby="calendar-month"></div>
+        <div class="calendar-legend" aria-label="Penanda kalender">
+          <span><i class="due-dot" aria-hidden="true"></i>Tenggat tugas</span>
+          <span><i class="log-mark" aria-hidden="true"></i>Jurnal terisi</span>
+          <span><i class="today-key" aria-hidden="true"></i>Hari ini</span>
+        </div>
+      </section>
+
+      <section class="card" id="kebiasaan" aria-labelledby="habits-heading" data-section>
+        <div class="section-heading">
+          <h2 id="habits-heading">Kebiasaan</h2>
+          <button class="button" type="button" data-action="add-habit"><i class="icon icon-plus" aria-hidden="true"></i>Tambah</button>
+        </div>
+        <div class="navigation-row">
+          <button class="icon-button" id="habit-prev" type="button" data-action="habit-prev" aria-label="Minggu sebelumnya" title="Minggu sebelumnya"><i class="icon icon-left" aria-hidden="true"></i></button>
+          <strong id="habit-week" aria-live="polite"></strong>
+          <button class="icon-button" id="habit-next" type="button" data-action="habit-next" aria-label="Minggu berikutnya" title="Minggu berikutnya"><i class="icon icon-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="habits-list" id="habits-list"></div>
+      </section>
+
+      <section class="card" id="jurnal" aria-labelledby="journal-heading" data-section>
+        <div class="section-heading journal-heading">
+          <div>
+            <h2 id="journal-heading">Jurnal Harian</h2>
+            <p class="streak"><i class="icon icon-spark" aria-hidden="true"></i><span id="journal-streak">0 hari berturut-turut menulis</span></p>
+          </div>
+          <label class="search"><span class="visually-hidden">Cari di jurnal</span><i class="icon icon-search" aria-hidden="true"></i><input class="field" id="journal-search" type="search" placeholder="Cari di jurnal" autocomplete="off"></label>
+        </div>
+        <div id="journal-list"></div>
+      </section>
+    </div>
+    <noscript><p class="empty">Aktifkan JavaScript untuk menggunakan Holiday Quest.</p></noscript>
+  </main>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-heading">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="settings-heading">Pengaturan</h2><button class="icon-button ghost" type="button" data-close aria-label="Tutup"><i class="icon icon-close" aria-hidden="true"></i></button></div>
+      <section class="settings-block" aria-labelledby="period-settings-heading">
+        <h3 id="period-settings-heading">Periode liburan</h3>
+        <form class="dialog-form" id="settings-form" novalidate>
+          <div class="date-fields">
+            <label class="field-label">Tanggal mulai<input class="field" name="start" type="date" required></label>
+            <label class="field-label">Tanggal selesai<input class="field" name="end" type="date" required></label>
+          </div>
+          <p class="form-error" data-error role="status" hidden></p>
+          <div class="setting-buttons">
+            <button class="button button-primary" type="submit">Simpan periode</button>
+            <button class="button" type="button" data-action="new-period">Mulai periode baru</button>
+          </div>
+        </form>
+      </section>
+      <section class="settings-block" aria-labelledby="appearance-heading">
+        <h3 id="appearance-heading">Tampilan</h3>
+        <label class="field-label">Tema
+          <select class="field" id="theme-select"><option value="system">Ikuti perangkat</option><option value="light">Terang</option><option value="dark">Gelap</option></select>
+        </label>
+      </section>
+      <section class="settings-block" aria-labelledby="backup-heading">
+        <h3 id="backup-heading">Cadangan data</h3>
+        <div class="setting-buttons">
+          <button class="button" type="button" data-action="export">Ekspor JSON</button>
+          <button class="button" type="button" data-action="import">Impor JSON</button>
+          <button class="button button-danger" type="button" data-action="reset">Reset data</button>
+        </div>
+        <input type="file" accept=".json,application/json" id="import-file" hidden>
+        <p class="form-error" id="import-error" role="status" hidden></p>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="new-period-dialog" aria-labelledby="new-period-heading">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="new-period-heading">Mulai periode baru</h2><button class="icon-button ghost" type="button" data-close aria-label="Tutup"><i class="icon icon-close" aria-hidden="true"></i></button></div>
+      <form class="dialog-form" id="new-period-form" novalidate>
+        <div class="date-fields">
+          <label class="field-label">Tanggal mulai<input class="field" name="start" type="date" required></label>
+          <label class="field-label">Tanggal selesai<input class="field" name="end" type="date" required></label>
+        </div>
+        <fieldset class="period-choices">
+          <legend>Daftar tugas periode baru</legend>
+          <label><input type="radio" name="carry" value="keep" checked>Bawa tugas yang belum selesai</label>
+          <label><input type="radio" name="carry" value="empty">Mulai dengan daftar kosong</label>
+        </fieldset>
+        <p class="form-error" data-error role="status" hidden></p>
+        <div class="dialog-actions"><button class="button" type="button" data-close>Batal</button><button class="button button-primary" type="submit">Mulai periode</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="task-dialog" aria-labelledby="task-dialog-heading">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="task-dialog-heading">Tambah tugas</h2><button class="icon-button ghost" type="button" data-close aria-label="Tutup"><i class="icon icon-close" aria-hidden="true"></i></button></div>
+      <form class="dialog-form" id="task-form" novalidate>
+        <label class="field-label">Judul tugas<input class="field" name="title" type="text" required autofocus></label>
+        <div class="date-fields">
+          <label class="field-label">Kategori<select class="field" name="category" id="task-category"></select></label>
+          <label class="field-label"><span>Tenggat <span class="optional">(opsional)</span></span><input class="field" name="due" type="date"></label>
+        </div>
+        <label class="field-label"><span>Catatan <span class="optional">(opsional)</span></span><textarea class="field" name="notes" rows="3"></textarea></label>
+        <p class="form-error" data-error role="status" hidden></p>
+        <div class="dialog-actions"><button class="button" type="button" data-close>Batal</button><button class="button button-primary" type="submit">Simpan tugas</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="day-dialog" class="day-panel" aria-labelledby="day-dialog-heading">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="day-dialog-heading">Catatan harian</h2><button class="icon-button ghost" type="button" data-close aria-label="Tutup" autofocus><i class="icon icon-close" aria-hidden="true"></i></button></div>
+      <section aria-labelledby="day-tasks-heading">
+        <div class="section-heading"><h3 id="day-tasks-heading">Tugas dengan tenggat</h3><button class="button" type="button" data-action="add-day-task"><i class="icon icon-plus" aria-hidden="true"></i>Tambah tugas</button></div>
+        <div id="day-tasks"></div>
+      </section>
+      <section aria-labelledby="day-journal-heading">
+        <div class="section-heading">
+          <h3 id="day-journal-heading">Jurnal Harian</h3>
+          <div class="save-status" data-status-for="day" role="status" aria-live="polite" hidden><i class="icon icon-check" aria-hidden="true"></i><span>Tersimpan</span></div>
+        </div>
+        <div id="day-editor"></div>
+        <div class="achievement-block" id="day-achievements"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="habit-dialog" aria-labelledby="habit-dialog-heading">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="habit-dialog-heading">Tambah kebiasaan</h2><button class="icon-button ghost" type="button" data-close aria-label="Tutup"><i class="icon icon-close" aria-hidden="true"></i></button></div>
+      <form class="dialog-form" id="habit-form" novalidate>
+        <label class="field-label">Nama kebiasaan<input class="field" name="name" type="text" required autofocus></label>
+        <p class="form-error" data-error role="status" hidden></p>
+        <div class="dialog-actions"><button class="button" type="button" data-close>Batal</button><button class="button button-primary" type="submit">Simpan kebiasaan</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-heading" aria-describedby="confirm-text">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="confirm-heading">Konfirmasi</h2><button class="icon-button ghost" type="button" data-close aria-label="Tutup"><i class="icon icon-close" aria-hidden="true"></i></button></div>
+      <p class="dialog-note" id="confirm-text"></p>
+      <p class="form-error" id="confirm-error" role="status" hidden></p>
+      <div class="dialog-actions"><button class="button" type="button" data-close autofocus>Batal</button><button class="button button-danger" id="confirm-button" type="button" data-action="confirm">Lanjutkan</button></div>
+    </div>
+  </dialog>
+
+  <template id="journal-editor-template">
+    <div class="journal-editor">
+      <label class="field-label">Apa yang aku kerjakan hari ini?
+        <textarea class="field" data-entry="text" placeholder="Tulis yang kamu capai hari ini…" rows="3"></textarea>
+      </label>
+      <fieldset class="rating-field">
+        <legend>Produktivitas <span class="optional">(opsional)</span></legend>
+        <div class="rating-buttons">
+          <button type="button" data-action="rating" data-rating="1" aria-label="Nilai 1 dari 5" aria-pressed="false">1</button>
+          <button type="button" data-action="rating" data-rating="2" aria-label="Nilai 2 dari 5" aria-pressed="false">2</button>
+          <button type="button" data-action="rating" data-rating="3" aria-label="Nilai 3 dari 5" aria-pressed="false">3</button>
+          <button type="button" data-action="rating" data-rating="4" aria-label="Nilai 4 dari 5" aria-pressed="false">4</button>
+          <button type="button" data-action="rating" data-rating="5" aria-label="Nilai 5 dari 5" aria-pressed="false">5</button>
+        </div>
+      </fieldset>
+      <label class="field-label"><span>Rencana besok <span class="optional">(opsional)</span></span>
+        <input class="field" type="text" data-entry="tomorrow" placeholder="Langkah berikutnya…" autocomplete="off">
+      </label>
+    </div>
+  </template>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    'use strict';
+    const STORAGE_KEY = 'holiday-quest.v1';
+    const VERSION = 1;
+    const DAY_MS = 86_400_000;
+    const DEFAULT_PERIOD = { start: '2026-12-11', end: '2027-01-18' };
+    const CATEGORIES = ['Laptop', 'Belajar', 'Karier', 'Portofolio', 'Kesehatan', 'Saham', 'Lainnya'];
+    const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const SEED_TASKS = [
+      ['Beli RAM baru', 'Laptop', '2026-12-12'],
+      ['Ganti baterai laptop', 'Laptop', '2026-12-27'],
+      ['Belajar satu topik CS: software engineering (+ data mining)', 'Belajar'],
+      ['Poles proyek lomba: README, repo rapi, kontribusi pribadi jelas', 'Portofolio'],
+      ['Buat demo video proyek', 'Portofolio'],
+      ['Rapikan CV & portofolio, lalu saling tautkan', 'Karier'],
+      ['Ambil sertifikasi / kursus singkat', 'Belajar'],
+      ['Daftar beasiswa & magang (semester ini & depan)', 'Karier'],
+      ['Evaluasi ekstrakurikuler yang menunjang', 'Karier'],
+      ['Mulai olahraga (3x seminggu)', 'Kesehatan'],
+      ['Lanjut belajar saham', 'Saham']
+    ];
+
+    const byId = id => document.getElementById(id);
+    const setText = (id, value) => { byId(id).textContent = value; };
+    const icon = name => `<i class="icon icon-${name}" aria-hidden="true"></i>`;
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+    const number = new Intl.NumberFormat('id-ID');
+    const format = options => new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', ...options });
+    const dates = {
+      day: format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      short: format({ day: 'numeric', month: 'short' }),
+      year: format({ day: 'numeric', month: 'short', year: 'numeric' }),
+      month: format({ month: 'long', year: 'numeric' })
+    };
+
+    // Gunakan tanggal lokal untuk "hari ini" dan UTC untuk menghitung selisih hari.
+    function localToday() {
+      const now = new Date();
+      return [String(now.getFullYear()).padStart(4, '0'), now.getMonth() + 1, now.getDate()]
+        .map(part => String(part).padStart(2, '0')).join('-');
+    }
+
+    const toDay = iso => Date.parse(`${iso}T00:00:00Z`) / DAY_MS;
+    const toIso = day => new Date(day * DAY_MS).toISOString().split('T')[0];
+    const showDate = (iso, style = 'day') => dates[style].format(toDay(iso) * DAY_MS);
+    const MAX_DAY = toDay('9999-12-31');
+
+    function validDate(iso) {
+      if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso.startsWith('0000')) return false;
+      const day = toDay(iso);
+      return Number.isFinite(day) && toIso(day) === iso;
+    }
+
+    function dateRange(start, end) {
+      if (start === end) return showDate(end, 'year');
+      if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))}–${showDate(end, 'year')}`;
+      const startStyle = start.slice(0, 4) === end.slice(0, 4) ? 'short' : 'year';
+      return `${showDate(start, startStyle)} – ${showDate(end, 'year')}`;
+    }
+
+    const monthStart = date => `${date.slice(0, 7)}-01`;
+    const weekday = day => (new Date(day * DAY_MS).getUTCDay() + 6) % 7;
+    const weekStart = day => day - weekday(day);
+
+    function moveMonth(iso, amount) {
+      const date = new Date(toDay(iso) * DAY_MS);
+      date.setUTCMonth(date.getUTCMonth() + amount, 1);
+      return date.toISOString().split('T')[0];
+    }
+
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const emptyEntry = () => ({ text: '', rating: 0, tomorrow: '' });
+    const isWritten = entry => Boolean(entry.text.trim() || entry.tomorrow.trim());
+    const hasEntry = entry => isWritten(entry) || entry.rating > 0;
+    const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+    function defaultState() {
+      return {
+        version: VERSION,
+        period: { ...DEFAULT_PERIOD },
+        theme: 'system',
+        tasks: SEED_TASKS.map(([title, category, due = ''], index) => ({
+          id: `awal-${index + 1}`, title, category, due, notes: '', completedOn: null
+        })),
+        journal: {},
+        completions: [],
+        habits: [{ id: 'olahraga-awal', name: 'Olahraga', days: [] }]
+      };
+    }
+
+    // Validasi cadangan sepenuhnya sebelum mengganti data yang sedang dipakai.
+    function parseBackup(raw) {
+      const data = JSON.parse(raw);
+      const object = value => value && typeof value === 'object' && !Array.isArray(value);
+      const string = value => typeof value === 'string';
+      const filled = value => string(value) && Boolean(value.trim());
+      const requireData = condition => { if (!condition) throw new Error('Format cadangan tidak valid.'); };
+      requireData(object(data) && data.version === VERSION && object(data.period));
+      const { start, end } = data.period;
+      requireData(validDate(start) && validDate(end) && start <= end);
+      requireData(['system', 'light', 'dark'].includes(data.theme));
+      requireData(Array.isArray(data.tasks) && Array.isArray(data.habits) && Array.isArray(data.completions) && object(data.journal));
+
+      const completionIndex = new Map();
+      const completions = data.completions.map(record => {
+        requireData(object(record));
+        const { taskId, title, date } = record;
+        requireData(filled(taskId) && filled(title) && validDate(date) && !completionIndex.has(taskId));
+        completionIndex.set(taskId, { title, date });
+        return { taskId, title, date };
+      });
+
+      const taskIds = new Set();
+      const tasks = data.tasks.map(task => {
+        requireData(object(task));
+        const { id, title, category, due, notes, completedOn } = task;
+        requireData(filled(id) && !taskIds.has(id) && filled(title) && CATEGORIES.includes(category) && string(notes));
+        requireData(due === '' || validDate(due));
+        requireData(completedOn === null || validDate(completedOn));
+        const completion = completionIndex.get(id);
+        requireData(completedOn === null ? !completion : completion?.date === completedOn && completion.title === title);
+        taskIds.add(id);
+        return { id, title, category, due, notes, completedOn };
+      });
+
+      const journal = {};
+      for (const [iso, entry] of Object.entries(data.journal)) {
+        requireData(validDate(iso) && object(entry));
+        const { text, rating, tomorrow } = entry;
+        requireData(string(text) && string(tomorrow) && Number.isInteger(rating) && rating >= 0 && rating <= 5);
+        if (hasEntry(entry)) journal[iso] = { text, rating, tomorrow };
+      }
+
+      const habitIds = new Set();
+      const habits = data.habits.map(habit => {
+        requireData(object(habit));
+        const { id, name, days } = habit;
+        requireData(filled(id) && !habitIds.has(id) && filled(name) && Array.isArray(days) && days.every(validDate));
+        habitIds.add(id);
+        return { id, name, days: [...new Set(days)].sort() };
+      });
+
+      return { version: VERSION, period: { start, end }, theme: data.theme, tasks, journal, completions, habits };
+    }
+
+    let state = defaultState();
+    let startupNotice = '';
+    const storageError = 'Data belum tersimpan. Periksa ruang penyimpanan browser lalu coba lagi.';
+
+    // Satu penulisan membuat tiap perubahan, termasuk impor dan reset, bersifat utuh.
+    function persist(nextState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        state = nextState;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) state = parseBackup(raw);
+      else if (!persist(state)) startupNotice = storageError;
+    } catch {
+      startupNotice = 'Data tersimpan gagal dibaca. Cadangan dapat dipulihkan lewat Pengaturan.';
+    }
+
+    const view = {
+      today: localToday(),
+      month: '',
+      week: 0,
+      status: 'all',
+      category: '',
+      search: '',
+      day: '',
+      dayOpener: '',
+      confirm: null
+    };
+
+    const settings = byId('settings-dialog');
+    const dayPanel = byId('day-dialog');
+    const confirmDialog = byId('confirm-dialog');
+    const taskForm = byId('task-form');
+    const habitForm = byId('habit-form');
+    const importInput = byId('import-file');
+    const todayEditor = installEditor('today');
+    const dayEditor = installEditor('day');
+
+    function installEditor(name) {
+      const container = byId(`${name}-editor`);
+      container.append(byId('journal-editor-template').content.cloneNode(true));
+      const root = container.firstElementChild;
+      return {
+        date: '', root,
+        text: root.querySelector('[data-entry="text"]'),
+        tomorrow: root.querySelector('[data-entry="tomorrow"]'),
+        ratings: Array.from(root.querySelectorAll('[data-rating]')),
+        status: document.querySelector(`[data-status-for="${name}"]`),
+        achievements: byId(`${name}-achievements`),
+        rating: 0,
+        draft: false
+      };
+    }
+
+    function insidePeriod(date) {
+      return date >= state.period.start && date <= state.period.end;
+    }
+
+    function resetCalendarView() {
+      const { start, end } = state.period;
+      const date = view.today < start ? start : view.today > end ? end : view.today;
+      view.month = monthStart(date);
+      view.week = weekStart(toDay(date));
+    }
+
+    function applyTheme() {
+      const dark = state.theme === 'dark' || (state.theme === 'system' && systemTheme.matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      byId('theme-select').value = state.theme;
+      const toggle = byId('theme-toggle');
+      const label = dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap';
+      toggle.innerHTML = icon(dark ? 'sun' : 'moon');
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+    }
+
+    function renderPeriod() {
+      const { start, end } = state.period;
+      const first = toDay(start);
+      const last = toDay(end);
+      const today = toDay(view.today);
+      const total = last - first + 1;
+      const elapsed = Math.min(total, Math.max(0, today - first));
+      const current = Math.min(total, Math.max(0, today - first + 1));
+      const remaining = Math.min(total, Math.max(0, last - today));
+      const percent = Math.floor(100 * elapsed / total);
+      const range = dateRange(start, end);
+      setText('period-dates', range);
+      byId('period-button').setAttribute('aria-label', `Ubah periode ${range}`);
+      byId('day-heading').innerHTML = `Hari ke-${number.format(current)} <small>dari ${number.format(total)}</small>`;
+      setText('days-left', number.format(remaining));
+      setText('time-percent', `${percent}%`);
+      const meter = byId('time-meter');
+      meter.setAttribute('aria-valuenow', percent);
+      meter.firstElementChild.style.width = `${percent}%`;
+      const status = byId('period-state');
+      status.hidden = insidePeriod(view.today);
+      status.textContent = today < first ? `Mulai dalam ${number.format(first - today)} hari` : 'Periode selesai';
+    }
+
+    function renderCompletion() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(task => task.completedOn).length;
+      const percent = total ? Math.round(100 * done / total) : 0;
+      byId('completion-count').innerHTML = `${number.format(done)} <span>dari ${number.format(total)} tugas</span>`;
+      setText('completion-caption', total ? `${number.format(total - done)} belum selesai` : 'Belum ada tugas');
+      setText('task-percent', `${percent}%`);
+      const ring = byId('task-ring');
+      ring.style.setProperty('--progress', `${percent}%`);
+      ring.setAttribute('aria-valuenow', percent);
+    }
+
+    function emptyMarkup(message, symbol = '') {
+      return `<div class="empty">${symbol ? `<span class="empty-icon">${icon(symbol)}</span>` : ''}<p>${escapeHtml(message)}</p></div>`;
+    }
+
+    function control(action, id, label, symbol, className = '') {
+      return `<button class="icon-button ghost ${className}" type="button" data-action="${action}" data-id="${escapeHtml(id)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${icon(symbol)}</button>`;
+    }
+
+    // Pertahankan posisi daftar dan fokus papan ketik ketika baris digambar ulang.
+    function redraw(container, markup) {
+      const active = document.activeElement;
+      const activeData = container.contains(active) && active.dataset.action ? { ...active.dataset } : null;
+      const scrollTop = container.querySelector('.tasks-list')?.scrollTop ?? 0;
+      container.innerHTML = markup;
+      const list = container.querySelector('.tasks-list');
+      if (list) list.scrollTop = scrollTop;
+      if (activeData) {
+        const next = [...container.querySelectorAll('[data-action]')].find(button =>
+          Object.entries(activeData).every(([key, value]) => button.dataset[key] === value)
+        );
+        next?.focus({ preventScroll: true });
+      }
+    }
+
+    function taskRow(task, flashId) {
+      const { id, title, category, due, notes, completedOn } = task;
+      const done = Boolean(completedOn);
+      const overdue = due && due < view.today && !done;
+      const dueStyle = due.slice(0, 4) === view.today.slice(0, 4) ? 'short' : 'year';
+      const dueText = due ? `<time class="task-due${overdue ? ' overdue' : ''}" datetime="${due}" title="${showDate(due)}">${icon('calendar')}${showDate(due, dueStyle)}${overdue ? ' · Terlewat' : ''}</time>` : '';
+      return `<li class="task-row${done ? ' is-done' : ''}${id === flashId ? ' just-done' : ''}">
+        <button class="task-check" type="button" role="checkbox" aria-checked="${done}" aria-label="${escapeHtml(title)}" data-action="toggle-task" data-id="${escapeHtml(id)}"><span class="check-box">${icon('check')}</span></button>
+        <div class="task-details">
+          <p class="task-title">${escapeHtml(title)}</p>
+          <p class="task-meta"><span class="tag">${escapeHtml(category)}</span>${dueText}</p>
+          ${notes.trim() ? `<p class="task-note">${escapeHtml(notes)}</p>` : ''}
+        </div>
+        <div class="task-actions">${control('edit-task', id, `Ubah tugas ${title}`, 'edit')}${control('delete-task', id, `Hapus tugas ${title}`, 'trash', 'danger')}</div>
+      </li>`;
+    }
+
+    function renderTasks(flashId = '') {
+      const filtered = state.tasks.filter(task => {
+        const categoryMatches = !view.category || task.category === view.category;
+        const statusMatches = view.status === 'all' || Boolean(task.completedOn) === (view.status === 'done');
+        return categoryMatches && statusMatches;
+      });
+      const empty = state.tasks.length ? 'Tidak ada tugas yang cocok.' : 'Belum ada tugas.';
+      redraw(byId('task-list'), filtered.length ? `<ul class="tasks-list">${filtered.map(task => taskRow(task, flashId)).join('')}</ul>` : emptyMarkup(empty, 'check'));
+      for (const button of document.querySelectorAll('[data-status]')) button.setAttribute('aria-pressed', button.dataset.status === view.status);
+      byId('category-filter').value = view.category;
+    }
+
+    function renderDayTasks(flashId = '') {
+      const due = state.tasks.filter(task => task.due === view.day);
+      const empty = view.day === view.today ? 'Belum ada tugas hari ini.' : 'Belum ada tugas pada tanggal ini.';
+      redraw(byId('day-tasks'), due.length ? `<ul class="tasks-list">${due.map(task => taskRow(task, flashId)).join('')}</ul>` : emptyMarkup(empty));
+    }
+
+    function renderCalendar() {
+      const { start, end } = state.period;
+      const date = new Date(toDay(view.month) * DAY_MS);
+      const lead = weekday(toDay(view.month));
+      date.setUTCMonth(date.getUTCMonth() + 1, 0);
+      const lastDay = date.getUTCDate();
+      const due = new Map();
+      for (const task of state.tasks) if (task.due) due.set(task.due, (due.get(task.due) ?? 0) + 1);
+      const cells = WEEKDAYS.map(label => `<span class="calendar-weekday" aria-hidden="true">${label}</span>`);
+      cells.push(...Array(lead).fill('<span aria-hidden="true"></span>'));
+
+      for (let day = 1; day <= lastDay; day++) {
+        const iso = `${view.month.slice(0, 8)}${String(day).padStart(2, '0')}`;
+        const active = insidePeriod(iso);
+        const today = iso === view.today;
+        const count = active ? due.get(iso) ?? 0 : 0;
+        const journal = active && Boolean(state.journal[iso]);
+        const classes = ['calendar-day', active ? iso < view.today ? 'past' : '' : 'outside', today ? 'today' : ''].join(' ');
+        const details = [showDate(iso), today ? 'Hari ini' : '', active ? '' : 'Di luar periode', count ? `${count} tenggat tugas` : '', journal ? 'Jurnal terisi' : ''].filter(Boolean).join(', ');
+        const marks = `${'<i class="due-dot"></i>'.repeat(Math.min(count, 3))}${journal ? '<i class="log-mark"></i>' : ''}`;
+        cells.push(`<button class="${classes}" type="button" data-action="day" data-date="${iso}" aria-label="${escapeHtml(details)}"${today ? ' aria-current="date"' : ''}${active ? '' : ' disabled'}><span>${day}</span><span class="day-marks" aria-hidden="true">${marks}</span></button>`);
+      }
+
+      setText('calendar-month', showDate(view.month, 'month'));
+      byId('calendar-prev').disabled = view.month <= monthStart(start);
+      byId('calendar-next').disabled = view.month >= monthStart(end);
+      redraw(byId('calendar-grid'), cells.join(''));
+    }
+
+    function streakOf(values) {
+      const checked = new Set(values);
+      let day = toDay(view.today);
+      if (!checked.has(view.today)) day--;
+      let total = 0;
+      while (checked.has(toIso(day))) {
+        total++;
+        day--;
+      }
+      return total;
+    }
+
+    function renderHabits() {
+      const { start, end } = state.period;
+      const week = Array.from({ length: 7 }, (_, index) => toIso(view.week + index));
+      setText('habit-week', dateRange(week[0], week[6]));
+      byId('habit-prev').disabled = view.week <= weekStart(toDay(start));
+      byId('habit-next').disabled = view.week >= weekStart(toDay(end));
+      const cards = state.habits.map(habit => {
+        const checked = new Set(habit.days);
+        const buttons = week.map((iso, index) => {
+          const label = `${habit.name}, ${showDate(iso)}`;
+          const locked = !insidePeriod(iso) || iso > view.today;
+          return `<span class="habit-day"><span aria-hidden="true">${WEEKDAYS[index]}</span>
+            <button class="habit-check" type="button" data-action="toggle-habit" data-id="${escapeHtml(habit.id)}" data-date="${iso}" aria-label="${escapeHtml(label)}" aria-pressed="${checked.has(iso)}"${iso === view.today ? ' aria-current="date"' : ''}${locked ? ' disabled' : ''}>
+              <span class="day-number" aria-hidden="true">${Number(iso.slice(-2))}</span>${icon('check')}
+            </button></span>`;
+        }).join('');
+        return `<article class="habit-row">
+          <div class="section-heading"><div><h3>${escapeHtml(habit.name)}</h3><p class="habit-streak">${number.format(streakOf(habit.days))} hari berturut-turut</p></div>
+          <div class="habit-head-actions">${control('edit-habit', habit.id, `Ubah kebiasaan ${habit.name}`, 'edit')}${control('delete-habit', habit.id, `Hapus kebiasaan ${habit.name}`, 'trash', 'danger')}</div></div>
+          <div class="week-grid">${buttons}</div>
+        </article>`;
+      });
+      redraw(byId('habits-list'), cards.join('') || emptyMarkup('Belum ada kebiasaan.', 'check'));
+    }
+
+    function completedTasks(date) {
+      return state.completions.filter(record => record.date === date);
+    }
+
+    function achievementMarkup(records) {
+      if (!records.length) return '<p class="small muted">Belum ada tugas yang diselesaikan.</p>';
+      return `<ul class="achievement-list">${records.map(record => `<li>${icon('check')}<span>${escapeHtml(record.title)}</span></li>`).join('')}</ul>`;
+    }
+
+    function renderAchievements(editor) {
+      editor.achievements.innerHTML = `<h3>Tugas yang diselesaikan</h3>${achievementMarkup(completedTasks(editor.date))}`;
+    }
+
+    function renderTimeline() {
+      const query = view.search.trim().toLocaleLowerCase('id-ID');
+      const entries = Object.entries(state.journal);
+      const writtenDates = entries.filter(([, entry]) => isWritten(entry)).map(([iso]) => iso);
+      setText('journal-streak', `${number.format(streakOf(writtenDates))} hari berturut-turut menulis`);
+
+      const items = entries.sort(([first], [second]) => second.localeCompare(first)).map(([iso, entry]) => {
+        const label = showDate(iso);
+        const records = completedTasks(iso);
+        const haystack = [label, iso, entry.text, entry.tomorrow, `${entry.rating}/5`, ...records.map(record => record.title)].join(' ').toLocaleLowerCase('id-ID');
+        if (query && !query.split(/\s+/).every(term => haystack.includes(term))) return '';
+        return `<li class="timeline-card">
+          <div class="section-heading">
+            <h3 class="timeline-date"><time datetime="${iso}">${label}</time>${entry.rating ? `<span class="tag small" aria-label="Nilai produktivitas ${entry.rating} dari 5">${entry.rating}/5</span>` : ''}</h3>
+            ${control('entry', iso, `Buka jurnal ${label}`, 'edit')}
+          </div>
+          ${entry.text.trim() ? `<p class="timeline-text">${escapeHtml(entry.text)}</p>` : ''}
+          ${entry.tomorrow.trim() ? `<p class="timeline-plan"><strong>Rencana besok</strong>${escapeHtml(entry.tomorrow)}</p>` : ''}
+          ${records.length ? `<div class="achievement-block"><h3>Tugas yang diselesaikan</h3>${achievementMarkup(records)}</div>` : ''}
+        </li>`;
+      }).join('');
+
+      const empty = query ? emptyMarkup('Tidak ada entri yang cocok.') : `<div class="empty"><span class="empty-icon">${icon('book')}</span><p>Belum ada entri jurnal.</p><a class="button" href="#hari-ini" data-action="write-today">Tulis hari ini</a></div>`;
+      redraw(byId('journal-list'), items ? `<ul class="timeline">${items}</ul>` : empty);
+    }
+
+    function setRating(editor, value) {
+      editor.rating = value;
+      for (const button of editor.ratings) button.setAttribute('aria-pressed', Number(button.dataset.rating) === value);
+    }
+
+    function setSaveStatus(editor, status) {
+      editor.status.hidden = !status;
+      editor.status.classList.toggle('is-error', status === 'Belum tersimpan');
+      const label = editor.status.lastElementChild;
+      if (label.textContent !== status) label.textContent = status;
+    }
+
+    function loadEditor(editor, date) {
+      const entry = state.journal[date] ?? emptyEntry();
+      editor.date = date;
+      editor.draft = false;
+      editor.text.value = entry.text;
+      editor.tomorrow.value = entry.tomorrow;
+      setRating(editor, entry.rating);
+      setSaveStatus(editor, hasEntry(entry) ? 'Tersimpan' : '');
+      renderAchievements(editor);
+    }
+
+    function saveEntry(editor) {
+      const entry = { text: editor.text.value, rating: editor.rating, tomorrow: editor.tomorrow.value };
+      const journal = { ...state.journal };
+      if (hasEntry(entry)) journal[editor.date] = entry;
+      else delete journal[editor.date];
+
+      editor.draft = !persist({ ...state, journal });
+      setSaveStatus(editor, editor.draft ? 'Belum tersimpan' : 'Tersimpan');
+      if (editor.draft) return;
+      const other = editor === todayEditor ? dayEditor : todayEditor;
+      if (other.date === editor.date && (other === todayEditor || dayPanel.open)) loadEditor(other, editor.date);
+      renderCalendar();
+      renderTimeline();
+    }
+
+    function renderTaskViews(flashId = '') {
+      renderCompletion();
+      renderTasks(flashId);
+      renderCalendar();
+      renderTimeline();
+      renderAchievements(todayEditor);
+      if (dayPanel.open) {
+        renderDayTasks(flashId);
+        renderAchievements(dayEditor);
+      }
+    }
+
+    function renderDashboard() {
+      applyTheme();
+      setText('today-date', showDate(view.today));
+      loadEditor(todayEditor, view.today);
+      renderPeriod();
+      renderTaskViews();
+      renderHabits();
+    }
+
+    let toastTimer;
+    function notify(message, source) {
+      const toast = byId('toast');
+      (source?.closest('dialog') ?? document.body).append(toast);
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+    }
+
+    function confetti(rect, dialog) {
+      if (reducedMotion.matches) return;
+      const colors = ['#cef478', '#a8d95e', '#638d3a', '#e3f2a3'];
+      const parent = dialog ?? document.body;
+      const fragment = document.createDocumentFragment();
+      const particles = Array.from({ length: 12 }, (_, index) => {
+        const piece = document.createElement('span');
+        const angle = index * Math.PI / 6;
+        const distance = 20 + Math.random() * 31;
+        piece.className = 'confetti-piece';
+        piece.setAttribute('aria-hidden', 'true');
+        piece.style.left = `${rect.left + rect.width / 2}px`;
+        piece.style.top = `${rect.top + rect.height / 2}px`;
+        piece.style.background = colors[index % colors.length];
+        piece.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+        piece.style.setProperty('--y', `${Math.sin(angle) * distance + 9}px`);
+        piece.style.setProperty('--turn', `${(index - 6) * 70}deg`);
+        fragment.append(piece);
+        return piece;
+      });
+      parent.append(fragment);
+      setTimeout(() => particles.forEach(piece => piece.remove()), 660);
+    }
+
+    const field = (form, name) => form.elements.namedItem(name);
+    function clearFormError(form) {
+      form.querySelector('[data-error]').hidden = true;
+      for (const input of form.querySelectorAll('[aria-invalid]')) input.removeAttribute('aria-invalid');
+    }
+
+    function formError(form, message, input) {
+      const label = form.querySelector('[data-error]');
+      label.hidden = false;
+      label.textContent = message;
+      if (input) {
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+      }
+    }
+
+    function openDay(date, origin) {
+      if (!validDate(date)) return;
+      view.day = date;
+      view.dayOpener = origin;
+      setText('day-dialog-heading', showDate(date));
+      loadEditor(dayEditor, date);
+      renderDayTasks();
+      dayPanel.showModal();
+    }
+
+    function openTask(task, due = '') {
+      taskForm.reset();
+      clearFormError(taskForm);
+      taskForm.dataset.id = task?.id ?? '';
+      field(taskForm, 'title').value = task?.title ?? '';
+      field(taskForm, 'category').value = task?.category ?? (view.category || 'Lainnya');
+      field(taskForm, 'due').value = task?.due ?? due;
+      field(taskForm, 'notes').value = task?.notes ?? '';
+      setText('task-dialog-heading', task ? 'Ubah tugas' : 'Tambah tugas');
+      byId('task-dialog').showModal();
+    }
+
+    function saveTask(event) {
+      event.preventDefault();
+      clearFormError(taskForm);
+      const title = field(taskForm, 'title');
+      const due = field(taskForm, 'due');
+      if (!title.value.trim()) return formError(taskForm, 'Isi judul tugas.', title);
+      if (due.validity.badInput || (due.value && !validDate(due.value))) return formError(taskForm, 'Masukkan tenggat yang valid.', due);
+      const previous = state.tasks.find(task => task.id === taskForm.dataset.id);
+      if (taskForm.dataset.id && !previous) return formError(taskForm, 'Tugas ini sudah dihapus.');
+      const task = {
+        id: previous?.id ?? uid(),
+        title: title.value.trim(),
+        category: field(taskForm, 'category').value,
+        due: due.value,
+        notes: field(taskForm, 'notes').value.trim(),
+        completedOn: previous?.completedOn ?? null
+      };
+      const tasks = previous ? state.tasks.map(item => item.id === task.id ? task : item) : [...state.tasks, task];
+      // Salinan judul di jurnal tetap bisa tampil setelah tugas dihapus atau periode diganti.
+      const completions = previous?.completedOn
+        ? state.completions.map(record => record.taskId === task.id ? { ...record, title: task.title } : record)
+        : state.completions;
+      if (!persist({ ...state, tasks, completions })) return formError(taskForm, storageError);
+
+      byId('task-dialog').close();
+      if (!previous && !dayPanel.open && view.status === 'done') view.status = 'all';
+      renderTaskViews();
+    }
+
+    function toggleTask(button) {
+      const task = state.tasks.find(item => item.id === button.dataset.id);
+      if (!task) return;
+      const rect = button.getBoundingClientRect();
+      const dialog = button.closest('dialog');
+      const wasFocused = document.activeElement === button;
+      const date = localToday();
+      const checked = !task.completedOn;
+      const tasks = state.tasks.map(item => item.id === task.id ? { ...item, completedOn: checked ? date : null } : item);
+      const completions = checked
+        ? [...state.completions, { taskId: task.id, title: task.title, date }]
+        : state.completions.filter(record => record.taskId !== task.id);
+      if (!persist({ ...state, tasks, completions })) return notify(storageError, button);
+      refreshToday();
+      renderTaskViews(checked ? task.id : '');
+      if (checked) confetti(rect, dialog);
+      if (wasFocused && document.activeElement === document.body) {
+        document.querySelector('#tugas [data-status][aria-pressed="true"]')?.focus({ preventScroll: true });
+      }
+    }
+
+    function deleteTask(id) {
+      const task = state.tasks.find(item => item.id === id);
+      if (!task) return;
+      askConfirm('Hapus tugas?', task.title, 'Hapus tugas', () => {
+        if (!persist({ ...state, tasks: state.tasks.filter(item => item.id !== id) })) return false;
+        renderTaskViews();
+        return true;
+      });
+    }
+
+    function openHabit(habit) {
+      habitForm.reset();
+      clearFormError(habitForm);
+      habitForm.dataset.id = habit?.id ?? '';
+      field(habitForm, 'name').value = habit?.name ?? '';
+      setText('habit-dialog-heading', habit ? 'Ubah kebiasaan' : 'Tambah kebiasaan');
+      byId('habit-dialog').showModal();
+    }
+
+    function saveHabit(event) {
+      event.preventDefault();
+      clearFormError(habitForm);
+      const name = field(habitForm, 'name');
+      if (!name.value.trim()) return formError(habitForm, 'Isi nama kebiasaan.', name);
+      const previous = state.habits.find(habit => habit.id === habitForm.dataset.id);
+      if (habitForm.dataset.id && !previous) return formError(habitForm, 'Kebiasaan ini sudah dihapus.');
+      const habit = { id: previous?.id ?? uid(), name: name.value.trim(), days: previous?.days ?? [] };
+      const habits = previous ? state.habits.map(item => item.id === habit.id ? habit : item) : [...state.habits, habit];
+      if (!persist({ ...state, habits })) return formError(habitForm, storageError);
+      byId('habit-dialog').close();
+      renderHabits();
+    }
+
+    function toggleHabit(button) {
+      const { id, date } = button.dataset;
+      if (!insidePeriod(date) || date > localToday()) return;
+      const habit = state.habits.find(item => item.id === id);
+      if (!habit) return;
+      const days = habit.days.includes(date) ? habit.days.filter(day => day !== date) : [...habit.days, date].sort();
+      const habits = state.habits.map(item => item.id === id ? { ...item, days } : item);
+      if (!persist({ ...state, habits })) return notify(storageError, button);
+      renderHabits();
+    }
+
+    function deleteHabit(id) {
+      const habit = state.habits.find(item => item.id === id);
+      if (!habit) return;
+      askConfirm('Hapus kebiasaan?', `Hapus ${habit.name} beserta riwayat ceklisnya.`, 'Hapus kebiasaan', () => {
+        if (!persist({ ...state, habits: state.habits.filter(item => item.id !== id) })) return false;
+        renderHabits();
+        return true;
+      });
+    }
+
+    function askConfirm(title, body, label, action, danger = true) {
+      view.confirm = action;
+      setText('confirm-heading', title);
+      setText('confirm-text', body);
+      byId('confirm-error').hidden = true;
+      const button = byId('confirm-button');
+      button.textContent = label;
+      button.classList.toggle('button-danger', danger);
+      button.classList.toggle('button-primary', !danger);
+      confirmDialog.showModal();
+    }
+
+    function confirmAction() {
+      if (!view.confirm) return;
+      if (view.confirm()) confirmDialog.close();
+      else {
+        byId('confirm-error').hidden = false;
+        setText('confirm-error', storageError);
+      }
+    }
+
+    function openSettings(button) {
+      const form = byId('settings-form');
+      clearFormError(form);
+      field(form, 'start').value = state.period.start;
+      field(form, 'end').value = state.period.end;
+      byId('import-error').hidden = true;
+      settings.showModal();
+      if (button.id === 'period-button') field(form, 'start').focus();
+    }
+
+    function readPeriod(form) {
+      const start = field(form, 'start');
+      const end = field(form, 'end');
+      clearFormError(form);
+      if (!validDate(start.value)) { formError(form, 'Isi tanggal mulai yang valid.', start); return null; }
+      if (!validDate(end.value)) { formError(form, 'Isi tanggal selesai yang valid.', end); return null; }
+      if (end.value < start.value) { formError(form, 'Pilih tanggal selesai pada atau setelah tanggal mulai.', end); return null; }
+      return { start: start.value, end: end.value };
+    }
+
+    function openNewPeriod() {
+      const form = byId('new-period-form');
+      form.reset();
+      clearFormError(form);
+      const total = toDay(state.period.end) - toDay(state.period.start) + 1;
+      const start = Math.min(MAX_DAY, Math.max(toDay(localToday()), toDay(state.period.end) + 1));
+      field(form, 'start').value = toIso(start);
+      field(form, 'end').value = toIso(Math.min(MAX_DAY, start + total - 1));
+      byId('new-period-dialog').showModal();
+    }
+
+    function resetFilters() {
+      view.status = 'all';
+      view.category = '';
+      view.search = '';
+      byId('journal-search').value = '';
+    }
+
+    function savePeriod(event, newPeriod) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const period = readPeriod(form);
+      if (!period) return;
+      let tasks = state.tasks;
+      if (newPeriod) tasks = field(form, 'carry').value === 'keep' ? tasks.filter(task => !task.completedOn) : [];
+      if (!persist({ ...state, period, tasks })) return formError(form, storageError);
+      form.closest('dialog').close();
+      if (newPeriod) {
+        settings.close();
+        resetFilters();
+      }
+      resetCalendarView();
+      renderDashboard();
+      notify(newPeriod ? 'Periode baru dimulai.' : 'Periode disimpan.');
+    }
+
+    function updateTheme(theme, source) {
+      if (!persist({ ...state, theme })) notify(storageError, source);
+      applyTheme();
+    }
+
+    function exportData() {
+      const json = JSON.stringify(state, null, 2);
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `holiday-quest-${localToday()}.json`;
+      settings.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function replaceData(next, message) {
+      if (!persist(next)) return false;
+      settings.close();
+      resetFilters();
+      resetCalendarView();
+      renderDashboard();
+      notify(message);
+      return true;
+    }
+
+    function askReset() {
+      askConfirm('Reset data?', 'Reset menghapus data liburanmu dan memulihkan periode serta tugas awal.', 'Reset data', () =>
+        replaceData(defaultState(), 'Data awal dipulihkan.')
+      );
+    }
+
+    let importAttempt = 0;
+    async function importData() {
+      const file = importInput.files[0];
+      if (!file) return;
+      importInput.value = '';
+      const attempt = ++importAttempt;
+      const errorLabel = byId('import-error');
+      errorLabel.hidden = true;
+      let incoming;
+      try {
+        incoming = parseBackup(await file.text());
+      } catch {
+        if (attempt === importAttempt && settings.open) {
+          errorLabel.hidden = false;
+          errorLabel.textContent = 'Impor gagal. Pilih file cadangan JSON dari Holiday Quest.';
+        }
+        return;
+      }
+      if (attempt !== importAttempt || !settings.open) return;
+      askConfirm('Impor cadangan?', 'Cadangan ini akan mengganti data Holiday Quest di browser ini.', 'Impor data', () =>
+        replaceData(incoming, 'Cadangan berhasil diimpor.'), false
+      );
+    }
+
+    function refreshToday() {
+      const date = localToday();
+      if (date === view.today) return;
+      const previous = view.today;
+      view.today = date;
+      if (insidePeriod(date) && view.month === monthStart(previous)) view.month = monthStart(date);
+      if (insidePeriod(date) && view.week === weekStart(toDay(previous))) view.week = weekStart(toDay(date));
+      renderDashboard();
+    }
+
+    function syncNavigation() {
+      const hash = location.hash === '#hari-ini' ? '#ringkasan' : location.hash || '#ringkasan';
+      for (const link of document.querySelectorAll('.nav a')) {
+        if (link.hash === hash) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+
+    // Delegasi klik juga menangani kontrol yang baru dirender pada daftar dan kalender.
+    const actions = {
+      settings: openSettings,
+      theme: button => updateTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', button),
+      'filter-status': button => { view.status = button.dataset.status; renderTasks(); },
+      'add-task': () => openTask(),
+      'add-day-task': () => openTask(undefined, view.day),
+      'edit-task': button => {
+        const task = state.tasks.find(item => item.id === button.dataset.id);
+        if (task) openTask(task);
+      },
+      'toggle-task': toggleTask,
+      'delete-task': button => deleteTask(button.dataset.id),
+      'calendar-prev': () => { view.month = moveMonth(view.month, -1); renderCalendar(); },
+      'calendar-next': () => { view.month = moveMonth(view.month, 1); renderCalendar(); },
+      day: button => openDay(button.dataset.date, 'calendar'),
+      entry: button => openDay(button.dataset.id, 'journal'),
+      'add-habit': () => openHabit(),
+      'edit-habit': button => {
+        const habit = state.habits.find(item => item.id === button.dataset.id);
+        if (habit) openHabit(habit);
+      },
+      'toggle-habit': toggleHabit,
+      'delete-habit': button => deleteHabit(button.dataset.id),
+      'habit-prev': () => { view.week -= 7; renderHabits(); },
+      'habit-next': () => { view.week += 7; renderHabits(); },
+      rating: button => {
+        const editor = dayEditor.root.contains(button) ? dayEditor : todayEditor;
+        const value = Number(button.dataset.rating);
+        setRating(editor, editor.rating === value ? 0 : value);
+        saveEntry(editor);
+      },
+      'write-today': (_, event) => {
+        event.preventDefault();
+        byId('hari-ini').scrollIntoView({ block: 'start' });
+        todayEditor.text.focus({ preventScroll: true });
+      },
+      'new-period': openNewPeriod,
+      export: exportData,
+      import: () => importInput.click(),
+      reset: askReset,
+      confirm: confirmAction
+    };
+
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-action], [data-close]');
+      if (!button || button.disabled) return;
+      if (button.hasAttribute('data-close')) button.closest('dialog').close();
+      else actions[button.dataset.action]?.(button, event);
+    });
+
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+      });
+    }
+
+    settings.addEventListener('close', () => { if (!settings.open) importAttempt++; });
+    confirmDialog.addEventListener('close', () => { if (!confirmDialog.open) view.confirm = null; });
+    dayPanel.addEventListener('close', () => {
+      if (dayPanel.open) return;
+      const selector = view.dayOpener === 'calendar'
+        ? `#calendar-grid [data-date="${view.day}"]`
+        : `#journal-list [data-id="${view.day}"]`;
+      const opener = document.querySelector(selector) ?? byId('journal-search');
+      opener.focus({ preventScroll: true });
+    });
+
+    for (const editor of [todayEditor, dayEditor]) {
+      editor.root.addEventListener('input', event => {
+        if (event.target.matches('[data-entry]')) saveEntry(editor);
+      });
+    }
+
+    const categoryOptions = CATEGORIES.map(category => `<option>${category}</option>`).join('');
+    byId('task-category').innerHTML = categoryOptions;
+    byId('category-filter').insertAdjacentHTML('beforeend', categoryOptions);
+    byId('category-filter').addEventListener('change', event => { view.category = event.target.value; renderTasks(); });
+    byId('journal-search').addEventListener('input', event => { view.search = event.target.value; renderTimeline(); });
+    byId('theme-select').addEventListener('change', event => updateTheme(event.target.value, event.target));
+    byId('settings-form').addEventListener('submit', event => savePeriod(event, false));
+    byId('new-period-form').addEventListener('submit', event => savePeriod(event, true));
+    taskForm.addEventListener('submit', saveTask);
+    habitForm.addEventListener('submit', saveHabit);
+    importInput.addEventListener('change', importData);
+
+    systemTheme.addEventListener('change', applyTheme);
+    window.addEventListener('focus', refreshToday);
+    window.addEventListener('hashchange', syncNavigation);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
+    setInterval(refreshToday, 20000);
+
+    // Terima perubahan tab lain tanpa membuang draf yang gagal tersimpan.
+    window.addEventListener('storage', event => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      const oldPeriod = state.period;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state = raw === null ? defaultState() : parseBackup(raw);
+      } catch {
+        return;
+      }
+      if (oldPeriod.start !== state.period.start || oldPeriod.end !== state.period.end) resetCalendarView();
+      applyTheme();
+      if (!todayEditor.draft) loadEditor(todayEditor, view.today);
+      if (dayPanel.open && !dayEditor.draft) loadEditor(dayEditor, view.day);
+      renderPeriod();
+      renderTaskViews();
+      renderHabits();
+    });
+
+    resetCalendarView();
+    renderDashboard();
+    syncNavigation();
+    if (startupNotice) notify(startupNotice);
+  </script>
+</body>
+</html>
